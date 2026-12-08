@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Student assignment: keep this out of search engines. -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <title>ReThread — Every thread has a second life</title>
+  <meta name="description" content="ReThread is a student-project concept for a nationwide Irish initiative that collects, upcycles and redistributes textiles across all 26 counties. Not a real organisation.">
+
+  <!-- Open Graph / link preview tags -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ReThread — Every thread has a second life">
+  <meta property="og:description" content="A nationwide concept to collect, upcycle and redistribute textiles across all 26 counties of Ireland. Student project for a college assignment.">
+  <meta property="og:image" content="og.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ReThread — Every thread has a second life">
+  <meta name="twitter:description" content="A nationwide concept to collect, upcycle and redistribute textiles across Ireland. Student project.">
+  <meta name="twitter:image" content="og.svg">
+
+  <!-- Favicon: inline SVG of a needle and thread -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F2A44'/%3E%3Cline x1='8' y1='24' x2='24' y2='8' stroke='%23F3EEE4' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='8' r='2.4' fill='none' stroke='%23F3EEE4' stroke-width='1.6'/%3E%3Cpath d='M8 24 C4 24 4 19 9 19 C13 19 11 15 7 16' fill='none' stroke='%23D6453D' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- Google Fonts: Fraunces (headings) + Inter (body), with system fallbacks in CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet 1.9.4 from cdnjs (only allowed map library/CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Dismissible student-project banner -->
+  <div id="assignment-banner" class="banner" role="region" aria-label="Assignment notice">
+    <span class="banner__text"></span>
+    <button class="banner__close" type="button" aria-label="Dismiss notice">Dismiss</button>
+  </div>
+
+  <!-- Sticky top navigation -->
+  <header class="nav" id="nav">
+    <a class="nav__brand" href="#hero" aria-label="ReThread home">
+      <svg class="nav__logo" viewBox="0 0 32 32" aria-hidden="true">
+        <line x1="7" y1="25" x2="25" y2="7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="25" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M7 25 C3 25 3 19 8 19 C12 19 10 15 6 16" fill="none" stroke="#D6453D" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span class="nav__name"></span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#mission">Mission</a>
+      <a href="#process">How it works</a>
+      <a href="#network">Network</a>
+      <a href="#map">Find a bin</a>
+      <a href="#trace">Trace</a>
+      <a href="#diy">DIY</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#impact">Impact</a>
+      <a href="#rollout">Rollout</a>
+      <a href="#app">App</a>
+      <a href="#involved">Get involved</a>
+    </nav>
+    <button class="nav__toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">Menu</button>
+  </header>
+
+  <main>
+    <!-- 1. HERO -->
+    <section id="hero" class="hero section">
+      <div class="hero__text">
+        <p class="hero__eyebrow"></p>
+        <h1 class="hero__title"></h1>
+        <p class="hero__tagline"></p>
+        <p class="hero__active"></p>
+        <div class="hero__buttons">
+          <a href="#map" class="btn btn--primary">Find a bin near you</a>
+          <a href="#gallery" class="btn btn--ghost">See our makes</a>
+        </div>
+        <p class="hero__purpose"></p>
+      </div>
+      <div class="hero__art" id="hero-art" aria-hidden="true"><!-- Ireland SVG injected by app.js --></div>
+    </section>
+
+    <!-- 2. THE PROBLEM -->
+    <section id="problem" class="section">
+      <div class="section__head">
+        <h2>The problem</h2>
+        <p class="section__lead">Ireland is one of the biggest textile consumers in Europe, and most of it ends up in the bin.</p>
+      </div>
+      <div class="stat-grid" id="problem-stats"></div>
+    </section>
+
+    <!-- 3. MISSION & VISION -->
+    <section id="mission" class="section section--tint">
+      <div class="two-col">
+        <div class="two-col__item">
+          <h2>Our mission</h2>
+          <p>Connect people to the waste they produce, and give every usable textile a second life close to where it was worn — through local collection, local making and local redistribution.</p>
+        </div>
+        <div class="two-col__item">
+          <h2>Our vision</h2>
+          <p>A national network where no wearable textile in Ireland goes to landfill — repaired, reworked or rehomed in the same community that first wore it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. HOW IT WORKS -->
+    <section id="process" class="section">
+      <div class="section__head">
+        <h2>How it works</h2>
+        <p class="section__lead">Four steps, stitched together, from your bin to someone's new favourite piece.</p>
+      </div>
+      <div class="process" id="process-steps"></div>
+    </section>
+
+    <!-- 5. OUR NETWORK -->
+    <section id="network" class="section section--tint">
+      <div class="section__head">
+        <h2>Our network</h2>
+        <p class="section__lead">Four regional community hubs, one for each province.</p>
+      </div>
+      <div class="hub-grid" id="hub-grid"></div>
+    </section>
+
+    <!-- 6. FIND A BIN -->
+    <section id="map" class="section">
+      <div class="section__head">
+        <h2>Find a bin</h2>
+        <p class="section__lead">Clothing banks, donation centres, partner shops and hubs near you. <span class="muted">Sample locations for demonstration.</span></p>
+      </div>
+
+      <div class="map-controls">
+        <div class="field">
+          <label for="county-select">County</label>
+          <select id="county-select"></select>
+        </div>
+        <div class="field">
+          <label for="town-search">Search by town</label>
+          <input id="town-search" type="text" placeholder="e.g. Ennis" autocomplete="off">
+        </div>
+        <button id="locate-btn" class="btn btn--ghost btn--sm" type="button">Use my location</button>
+        <div class="chips" id="type-chips" role="group" aria-label="Filter by type"></div>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-wrap">
+          <div id="leaflet-map" role="application" aria-label="Map of ReThread locations"></div>
+          <div id="map-fallback" class="map-fallback" hidden>
+            <p><strong>The map couldn't load.</strong></p>
+            <p>You may be offline, or the map service is blocked. The location list on the right still works — browse or search it as normal.</p>
+          </div>
+          <div class="map-legend" id="map-legend" aria-label="Map legend"></div>
+        </div>
+        <aside class="loc-list" aria-label="Matching locations">
+          <p class="loc-list__count" id="loc-count"></p>
+          <ul id="loc-list"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 7. TRACE A DONATION -->
+    <section id="trace" class="section section--dark">
+      <div class="section__head">
+        <h2>Trace a donation</h2>
+        <p class="section__lead">Pick a county and an item, and follow it from your bin to a brand-new piece. This is what "connecting people to their waste" looks like.</p>
+      </div>
+      <div class="trace">
+        <div class="trace__controls">
+          <div class="field">
+            <label for="trace-county">Your county</label>
+            <select id="trace-county"></select>
+          </div>
+          <div class="field">
+            <label for="trace-item">Your item</label>
+            <select id="trace-item"></select>
+          </div>
+          <button id="trace-start" class="btn btn--primary btn--sm" type="button">Trace it</button>
+        </div>
+        <div class="trace__track" id="trace-track" aria-live="polite"></div>
+        <div class="trace__result" id="trace-result" hidden></div>
+      </div>
+    </section>
+
+    <!-- 8. DIY AT HOME -->
+    <section id="diy" class="section">
+      <div class="section__head">
+        <h2>DIY at home</h2>
+        <p class="section__lead">Give something a second life yourself. Tap a card for the steps.</p>
+      </div>
+      <div class="diy-filter chips" id="diy-filter" role="group" aria-label="Filter by difficulty"></div>
+      <div class="diy-grid" id="diy-grid"></div>
+      <div class="workshop-banner">
+        <p><strong>Free monthly repair workshops</strong> at every regional hub — bring one thing to fix, leave knowing how. All welcome, no booking needed.</p>
+      </div>
+    </section>
+
+    <!-- 9. UPCYCLE GALLERY -->
+    <section id="gallery" class="section section--tint">
+      <div class="section__head">
+        <h2>Upcycle gallery</h2>
+        <p class="section__lead">Eight pieces from makers across the four regions. Use the arrows or your arrow keys.</p>
+      </div>
+      <div class="gallery">
+        <button class="gallery__nav gallery__nav--prev" id="gallery-prev" type="button" aria-label="Previous">‹</button>
+        <div class="gallery__scroller" id="gallery-scroller" tabindex="0" aria-label="Gallery, use left and right arrow keys"></div>
+        <button class="gallery__nav gallery__nav--next" id="gallery-next" type="button" aria-label="Next">›</button>
+      </div>
+    </section>
+
+    <!-- 10. OUR IMPACT -->
+    <section id="impact" class="section">
+      <div class="section__head">
+        <h2>Our impact</h2>
+        <p class="section__lead">All ReThread figures below are <strong>projected first-year targets</strong>, not recorded results.</p>
+      </div>
+      <div class="counters" id="counters"></div>
+      <div class="impact-grid">
+        <div class="impact-card">
+          <h3>Monthly collection (projected, kg)</h3>
+          <div class="bar-chart" id="bar-chart" role="img" aria-label="Monthly collection bar chart"></div>
+        </div>
+        <div class="impact-card">
+          <h3>County leaderboard (kg per 1,000 people, projected)</h3>
+          <div class="leaderboard" id="leaderboard"></div>
+        </div>
+      </div>
+      <div class="impact-card impact-card--wide">
+        <h3>Towards Ireland's national reuse target</h3>
+        <div class="progress" id="reuse-progress"></div>
+      </div>
+    </section>
+
+    <!-- 11. ROLLOUT PLAN -->
+    <section id="rollout" class="section section--tint">
+      <div class="section__head">
+        <h2>Rollout plan</h2>
+        <p class="section__lead">Three phases, from pilot to every county.</p>
+      </div>
+      <div class="rollout" id="rollout"></div>
+    </section>
+
+    <!-- 12. GET THE APP -->
+    <section id="app" class="section">
+      <div class="app-split">
+        <div class="app-pitch">
+          <h2>Get the app</h2>
+          <p>ReThread in your pocket: your nearest bin, your donation tracker and a shelf of repair tutorials. Log what you divert from landfill and watch it add up.</p>
+          <div class="store-buttons">
+            <span class="store-btn" aria-disabled="true">App Store <em>Coming soon</em></span>
+            <span class="store-btn" aria-disabled="true">Google Play <em>Coming soon</em></span>
+          </div>
+          <p class="muted">Store buttons are non-functional in this student concept.</p>
+        </div>
+        <div class="app-phone" id="app-phone" aria-hidden="true"><!-- phone mockup injected by app.js --></div>
+      </div>
+    </section>
+
+    <!-- 13. PARTNERS -->
+    <section id="partners" class="section section--tint">
+      <div class="section__head">
+        <h2>Partners</h2>
+        <p class="section__lead">Proposed partners for the purpose of this assignment.</p>
+      </div>
+      <div class="partners" id="partners"></div>
+    </section>
+
+    <!-- 14. GET INVOLVED -->
+    <section id="involved" class="section">
+      <div class="section__head">
+        <h2>Get involved</h2>
+        <p class="section__lead">Volunteer at a hub, or ask us to collect in bulk from your school, club or workplace.</p>
+      </div>
+      <div class="forms">
+        <form class="card-form" id="volunteer-form" novalidate>
+          <h3>Volunteer sign-up</h3>
+          <div class="field"><label for="v-name">Name</label><input id="v-name" type="text" required></div>
+          <div class="field"><label for="v-email">Email</label><input id="v-email" type="email" required></div>
+          <div class="field"><label for="v-county">County</label><select id="v-county" required></select></div>
+          <button class="btn btn--primary btn--sm" type="submit">Sign me up</button>
+          <p class="form-note" id="volunteer-note" role="status"></p>
+          <p class="muted">Nothing is sent or stored anywhere — this is a demo form.</p>
+        </form>
+
+        <form class="card-form" id="collection-form" novalidate>
+          <h3>Request a collection</h3>
+          <div class="field"><label for="c-org">Organisation</label><input id="c-org" type="text" required></div>
+          <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" required></div>
+          <div class="field"><label for="c-county">County</label><select id="c-county" required></select></div>
+          <button class="btn btn--primary btn--sm" type="submit">Request a collection</button>
+          <p class="form-note" id="collection-note" role="status"></p>
+          <p class="muted">Nothing is sent or stored anywhere — this is a demo form.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- 15. FOOTER -->
+  <footer class="footer">
+    <div class="footer__grid">
+      <div>
+        <p class="footer__name"></p>
+        <p class="footer__mission">Giving every usable textile in Ireland a second life, close to home.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="#map">Find a bin</a>
+        <a href="#trace">Trace a donation</a>
+        <a href="#diy">DIY at home</a>
+        <a href="#gallery">Gallery</a>
+      </div>
+      <div>
+        <h4>Regional hubs</h4>
+        <span>Dublin</span><span>Cork</span><span>Galway</span><span>Letterkenny</span>
+      </div>
+      <div>
+        <h4>Shortcuts</h4>
+        <p class="footer__hint">Press number keys <kbd>1</kbd>–<kbd>9</kbd> to jump between sections.</p>
+      </div>
+    </div>
+    <p class="footer__disclaimer"></p>
+  </footer>
+
+  <!-- Attribution for the map, shown near the map; also required by CARTO/OSM -->
+  <script src="data.js"></script>
+  <!-- Leaflet 1.9.4 from cdnjs. If it fails, app.js shows the map fallback. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

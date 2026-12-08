@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <pattern id="og-denim" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="#2b3a5c"/>
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#3b4d72" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#F3EEE4"/>
+  <rect x="0" y="0" width="1200" height="12" fill="#D6453D"/>
+  <g transform="translate(90,150)">
+    <text font-family="Georgia, 'Times New Roman', serif" font-size="110" font-weight="700" fill="#1F2A44">ReThread</text>
+    <text y="90" font-family="Georgia, serif" font-size="46" font-style="italic" fill="#1F2A44">Every thread has a second life.</text>
+    <text y="170" font-family="Inter, Arial, sans-serif" font-size="30" fill="#5c6472">Collecting, upcycling and redistributing textiles</text>
+    <text y="212" font-family="Inter, Arial, sans-serif" font-size="30" fill="#5c6472">across all 26 counties of Ireland.</text>
+    <rect y="270" width="470" height="48" rx="24" fill="#8FA98F"/>
+    <text x="24" y="302" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#0f2016">Student project — not a real organisation</text>
+  </g>
+  <g transform="translate(830,120)">
+    <rect width="300" height="380" rx="20" fill="url(#og-denim)" transform="rotate(4 150 190)"/>
+    <line x1="30" y1="40" x2="270" y2="340" stroke="#D6453D" stroke-width="5" stroke-dasharray="14 10"/>
+    <circle cx="30" cy="40" r="10" fill="#F3EEE4" stroke="#D6453D" stroke-width="5"/>
+    <circle cx="270" cy="340" r="10" fill="#F3EEE4" stroke="#D6453D" stroke-width="5"/>
+  </g>
+</svg>
