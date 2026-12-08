@@ -39,14 +39,14 @@ const TOWNS = [
 ];
 
 /* ---------------------------------------------------------------------------
-   THE HUB — one community hub, in Newbridge.
+   THE HUB — one community hub, in Maynooth.
    --------------------------------------------------------------------------- */
 const HUB = {
-  name: "Newbridge Community Hub",
-  town: "Newbridge",
-  coords: [53.1806, -6.8010],
+  name: "Maynooth Community Hub",
+  town: "Maynooth",
+  coords: [53.3822, -6.5893],
   makers: 12,
-  description: "Our sorting and making floor for the whole county, in a former mill unit beside the Liffey in Newbridge. Everything collected across Kildare passes through here.",
+  description: "Our sorting and making floor, in a unit at the old Manor Mills beside the Lyreen river in Maynooth. Everything dropped into a ReThread box passes through here.",
   roles: [
     "Paid staff who run collections, grading and the front desk",
     "Local volunteers who sort, clean and pair up donations",
@@ -56,39 +56,37 @@ const HUB = {
 };
 
 /* ---------------------------------------------------------------------------
-   BIN TYPES — emoji + ring colour per type.
+   BIN TYPES — emoji + ring colour per type. A bin can set its own `emoji`
+   to override the type's one (used to give each charity shop its own icon).
    --------------------------------------------------------------------------- */
 const BIN_TYPES = {
-  hub:    { label: "Community hub",        color: "#D6453D", emoji: "🧵" },
-  bank:   { label: "Clothing bank",        color: "#1F2A44", emoji: "♻️" },
-  centre: { label: "Donation centre",      color: "#8FA98F", emoji: "📦" },
-  shop:   { label: "Charity shop",         color: "#D6453D", emoji: "🛍️" }
+  hub:  { label: "Community hub",        color: "#D6453D", emoji: "🧵" },
+  shop: { label: "Charity shop",         color: "#1F2A44", emoji: "🛍️" },
+  box:  { label: "ReThread drop-off box", color: "#8FA98F", emoji: "📦" }
 };
 
 /* ---------------------------------------------------------------------------
-   BINS — ~20 sample locations across County Kildare. Sample locations only.
+   BINS — Maynooth only. `town` holds the area of Maynooth (used by the area
+   filter). Charity shops are real Maynooth shops — check hours before you go.
+   Drop-off boxes are PROPOSED sites, deliberately spread into communal spots
+   away from the charity shops so there's one within reach wherever you are.
+   Coordinates are approximate.
    --------------------------------------------------------------------------- */
 const BINS = [
-  { id: 1,  name: "Newbridge Community Hub",     town: "Newbridge",    type: "hub",    hours: "Mon–Sat 9–6",   accepts: "All textiles, bedding, shoes", coords: [53.1806, -6.8010] },
-  { id: 2,  name: "Naas Clothing Bank",          town: "Naas",         type: "bank",   hours: "24 hours",       accepts: "Clean clothing, paired shoes", coords: [53.2158, -6.6669] },
-  { id: 3,  name: "Naas Donation Centre",        town: "Naas",         type: "centre", hours: "Tue–Sat 10–5",   accepts: "Clothing, bedding, towels",    coords: [53.2185, -6.6600] },
-  { id: 4,  name: "Kildare Town Charity Shop",   town: "Kildare Town", type: "shop",   hours: "Mon–Sat 9:30–5", accepts: "Clothing, accessories",        coords: [53.1570, -6.9110] },
-  { id: 5,  name: "Maynooth Charity Shop",       town: "Maynooth",     type: "shop",   hours: "Mon–Sat 10–5",   accepts: "Clothing, books, accessories", coords: [53.3813, -6.5917] },
-  { id: 6,  name: "Celbridge Donation Centre",   town: "Celbridge",    type: "centre", hours: "Mon–Sat 10–5",   accepts: "Clothing, curtains, bedding",  coords: [53.3390, -6.5440] },
-  { id: 7,  name: "Leixlip Clothing Bank",       town: "Leixlip",      type: "bank",   hours: "24 hours",       accepts: "Clean clothing, paired shoes", coords: [53.3650, -6.4890] },
-  { id: 8,  name: "Athy Donation Centre",        town: "Athy",         type: "centre", hours: "Tue–Sat 10–5",   accepts: "Clothing, bedding, towels",    coords: [52.9920, -6.9870] },
-  { id: 9,  name: "Athy Charity Shop",           town: "Athy",         type: "shop",   hours: "Mon–Sat 9:30–5", accepts: "Clothing, accessories",        coords: [52.9950, -6.9830] },
-  { id: 10, name: "Clane Clothing Bank",         town: "Clane",        type: "bank",   hours: "24 hours",       accepts: "Clean clothing, paired shoes", coords: [53.2930, -6.6870] },
-  { id: 11, name: "Kilcock Donation Centre",     town: "Kilcock",      type: "centre", hours: "Mon–Sat 10–5",   accepts: "Clothing, curtains, bedding",  coords: [53.4010, -6.6690] },
-  { id: 12, name: "Monasterevin Charity Shop",   town: "Monasterevin", type: "shop",   hours: "Mon–Sat 10–5",   accepts: "Clothing, accessories",        coords: [53.1410, -7.0590] },
-  { id: 13, name: "Kilcullen Clothing Bank",     town: "Kilcullen",    type: "bank",   hours: "24 hours",       accepts: "Clean clothing, paired shoes", coords: [53.1300, -6.7470] },
-  { id: 14, name: "Sallins Donation Centre",     town: "Sallins",      type: "centre", hours: "Tue–Sat 10–5",   accepts: "Clothing, bedding, towels",    coords: [53.2460, -6.6680] },
-  { id: 15, name: "Rathangan Charity Shop",      town: "Rathangan",    type: "shop",   hours: "Mon–Sat 10–5",   accepts: "Clothing, accessories",        coords: [53.2200, -6.9960] },
-  { id: 16, name: "Prosperous Clothing Bank",    town: "Prosperous",   type: "bank",   hours: "24 hours",       accepts: "Clean clothing, paired shoes", coords: [53.2880, -6.7430] },
-  { id: 17, name: "Castledermot Donation Centre",town: "Castledermot", type: "centre", hours: "Tue–Sat 10–5",   accepts: "Clothing, bedding, towels",    coords: [52.9080, -6.8370] },
-  { id: 18, name: "Straffan Charity Shop",       town: "Straffan",     type: "shop",   hours: "Mon–Sat 9:30–5", accepts: "Clothing, accessories",        coords: [53.3140, -6.6080] },
-  { id: 19, name: "Johnstown Clothing Bank",     town: "Johnstown",    type: "bank",   hours: "24 hours",       accepts: "Clean clothing, paired shoes", coords: [53.2460, -6.6170] },
-  { id: 20, name: "Robertstown Donation Centre", town: "Robertstown",  type: "centre", hours: "Tue–Sat 10–5",   accepts: "Clothing, bedding, towels",    coords: [53.2820, -6.8010] }
+  { id: 1,  name: "Maynooth Community Hub",            town: "Town centre",   type: "hub",  hours: "Mon–Sat 9–6",     accepts: "All textiles, bedding, shoes", coords: [53.3822, -6.5893] },
+
+  { id: 2,  name: "Vincent's Maynooth",                town: "Greenfield",    type: "shop", emoji: "💚", hours: "Mon–Sat 9:30–5:30", accepts: "Clothing, shoes, bric-a-brac", coords: [53.3768, -6.5862] },
+  { id: 3,  name: "Trócaire Shop Maynooth",            town: "Town centre",   type: "shop", emoji: "🌍", hours: "Mon–Sat 10–5",      accepts: "Clothing, books, accessories", coords: [53.3810, -6.5945] },
+  { id: 4,  name: "Shine Charity Shop",                town: "Moneycooly",    type: "shop", emoji: "💛", hours: "Check before visiting", accepts: "Clothing, accessories",     coords: [53.3693, -6.5958] },
+
+  { id: 5,  name: "Maynooth University — North Campus", town: "University",   type: "box",  hours: "24 hours", accepts: "Clean clothing, paired shoes", coords: [53.3846, -6.6012] },
+  { id: 6,  name: "Maynooth Post Primary School",      town: "Moyglare",      type: "box",  hours: "School hours",   accepts: "Clean clothing, uniforms, shoes", coords: [53.3889, -6.5962] },
+  { id: 7,  name: "Carton Retail Park",                town: "Carton",        type: "box",  hours: "24 hours",       accepts: "Clean clothing, paired shoes", coords: [53.3862, -6.5768] },
+  { id: 8,  name: "Kilcock Road lay-by",               town: "Kilcock Road",  type: "box",  hours: "24 hours",       accepts: "Clean clothing, paired shoes", coords: [53.3878, -6.6198] },
+  { id: 9,  name: "Celbridge Road lay-by",             town: "Celbridge Road",type: "box",  hours: "24 hours",       accepts: "Clean clothing, paired shoes", coords: [53.3642, -6.5812] },
+  { id: 10, name: "Maynooth Education Campus",         town: "Rail Park",     type: "box",  hours: "School hours",   accepts: "Clean clothing, uniforms, shoes", coords: [53.3732, -6.5718] },
+  { id: 11, name: "Moyglare Village green",            town: "Moyglare",      type: "box",  hours: "24 hours",       accepts: "Clean clothing, paired shoes", coords: [53.3935, -6.5868] },
+  { id: 12, name: "Laraghbryan Sports Grounds",        town: "Laraghbryan",   type: "box",  hours: "Dawn to dusk",   accepts: "Clean clothing, sportswear, shoes", coords: [53.3905, -6.6080] }
 ];
 
 /* ---------------------------------------------------------------------------
@@ -106,7 +104,7 @@ const PROBLEM_STATS = [
    --------------------------------------------------------------------------- */
 const PROCESS = [
   { icon: "collect",      title: "Collect",      lines: ["Clothing banks, donation centres and charity shops gather textiles.", "In towns right across Kildare."] },
-  { icon: "sort",         title: "Sort & clean", lines: ["Paid staff and volunteers grade, repair and clean each item.", "At the Newbridge community hub."] },
+  { icon: "sort",         title: "Sort & clean", lines: ["Paid staff and volunteers grade, repair and clean each item.", "At the Maynooth community hub."] },
   { icon: "upcycle",      title: "Upcycle",      lines: ["Local artists, designers and seamsters rework what can't be reused.", "Into one-off pieces."] },
   { icon: "redistribute", title: "Redistribute", lines: ["Finished pieces are donated or sold back into the community.", "Nothing wearable goes to landfill."] }
 ];
@@ -200,11 +198,11 @@ const IMPACT = {
    --------------------------------------------------------------------------- */
 const ROLLOUT = [
   { phase: "Phase 1 — Pilot", current: true,
-    body: "The Newbridge community hub is open, with clothing banks in Naas, Newbridge and Maynooth.",
-    points: ["Newbridge hub live", "Banks in Naas, Newbridge & Maynooth", "First maker team hired"] },
+    body: "The Maynooth community hub is open, with ReThread drop-off boxes spread across Maynooth — the university, schools, the retail park and the roadside.",
+    points: ["Maynooth hub live", "Drop-off boxes across Maynooth", "First maker team hired"] },
   { phase: "Phase 2 — Town by town", current: false,
-    body: "A donation centre in every main Kildare town, each feeding the Newbridge hub.",
-    points: ["Donation centre per main town", "Local charity shops partnered", "Monthly repair workshops begin"] },
+    body: "Drop-off boxes in every main Kildare town, each feeding the Maynooth hub.",
+    points: ["Drop-off boxes in every main town", "Local charity shops partnered", "Monthly repair workshops begin"] },
   { phase: "Phase 3 — County-wide", current: false,
     body: "Clothing banks in community hot spots across the whole county.",
     points: ["Banks in every community hot spot", "County-wide collection routes", "No wearable textile to landfill"] }

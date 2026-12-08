@@ -112,7 +112,7 @@
 
   function renderHub() {
     $("#hub-card").innerHTML = `
-      <div class="hub-card__top"><h3>${esc(HUB.name)}</h3><span class="hub-card__prov">Newbridge</span></div>
+      <div class="hub-card__top"><h3>${esc(HUB.name)}</h3><span class="hub-card__prov">${esc(HUB.town)}</span></div>
       <p class="hub-card__makers">${HUB.makers} <span>on the team</span></p>
       <p class="hub-card__desc">${esc(HUB.description)}</p>
       <h4 class="hub-card__who">Who works here</h4>
@@ -292,7 +292,7 @@
         <circle cx="258" cy="70" r="12" fill="#8FA98F"/>
         <rect x="40" y="96" width="220" height="92" rx="16" fill="#1F2A44"/>
         <text x="56" y="124" font-family="Inter, sans-serif" font-size="12" fill="#8FA98F">NEAREST BIN</text>
-        <text x="56" y="146" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#F3EEE4">Newbridge Community Hub</text>
+        <text x="56" y="146" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#F3EEE4">Maynooth Community Hub</text>
         <text x="56" y="168" font-family="Inter, sans-serif" font-size="12" fill="#cdd6ce">1.2 km · open until 6</text>
         <rect x="40" y="200" width="220" height="84" rx="16" fill="#fff" stroke="#E3D8C4"/>
         <text x="56" y="226" font-family="Inter, sans-serif" font-size="12" fill="#D6453D" font-weight="700">YOUR DONATIONS</text>
@@ -319,21 +319,22 @@
     return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1-s));
   }
 
-  function markerHTML(type) {
-    const t = BIN_TYPES[type], hub = type === "hub";
-    return `<div class="rt-pin ${hub ? "rt-pin--hub" : ""}" style="--ring:${t.color}"><div class="rt-pin__circle"><span class="emoji">${t.emoji}</span></div><div class="rt-pin__point"></div></div>`;
+  const binEmoji = (b) => b.emoji || BIN_TYPES[b.type].emoji;
+  function markerHTML(b) {
+    const t = BIN_TYPES[b.type], hub = b.type === "hub";
+    return `<div class="rt-pin ${hub ? "rt-pin--hub" : ""}" style="--ring:${t.color}"><div class="rt-pin__circle"><span class="emoji">${binEmoji(b)}</span></div><div class="rt-pin__point"></div></div>`;
   }
-  function markerIcon(type) {
-    const hub = type === "hub";
-    return L.divIcon({ className: "", html: markerHTML(type), iconSize: hub ? [52,62] : [40,48], iconAnchor: hub ? [26,61] : [20,47], popupAnchor: hub ? [0,-54] : [0,-42] });
+  function markerIcon(b) {
+    const hub = b.type === "hub";
+    return L.divIcon({ className: "", html: markerHTML(b), iconSize: hub ? [52,62] : [40,48], iconAnchor: hub ? [26,61] : [20,47], popupAnchor: hub ? [0,-54] : [0,-42] });
   }
   function spreadCoords() {
     const groups = {};
-    BINS.forEach(b => { const k = b.coords[0].toFixed(2) + "," + b.coords[1].toFixed(2); (groups[k] = groups[k] || []).push(b); });
+    BINS.forEach(b => { const k = b.coords[0].toFixed(4) + "," + b.coords[1].toFixed(4); (groups[k] = groups[k] || []).push(b); });
     const disp = {};
     Object.values(groups).forEach(g => {
       if (g.length === 1) { disp[g[0].id] = g[0].coords; return; }
-      const r = 0.008;
+      const r = 0.0006;
       g.forEach((b, i) => { const a = 2 * Math.PI * i / g.length; disp[b.id] = [b.coords[0] + r * Math.cos(a), b.coords[1] + r * Math.sin(a)]; });
     });
     return disp;
@@ -342,7 +343,8 @@
   function initMapPage() {
     // Town dropdown.
     const sel = $("#town-select");
-    sel.append(el(`<option value="all">All towns</option>`), ...TOWNS.map(t => el(`<option value="${esc(t.name)}">${esc(t.name)}</option>`)));
+    const areas = [...new Set(BINS.map(b => b.town))].sort();
+    sel.append(el(`<option value="all">All of Maynooth</option>`), ...areas.map(a => el(`<option value="${esc(a)}">${esc(a)}</option>`)));
     renderLegend(); renderTypeChips();
 
     if (typeof L === "undefined") { showMapFallback(); renderList(); wireMapControls(); return; }
@@ -363,7 +365,7 @@
       tileTimer = setTimeout(() => { if (!tilesOk) showMapFallback(); }, 8000);
 
       BINS.forEach(b => {
-        const m = L.marker(mapState.disp[b.id] || b.coords, { icon: markerIcon(b.type), zIndexOffset: b.type === "hub" ? 1000 : 0, riseOnHover: true }).addTo(map);
+        const m = L.marker(mapState.disp[b.id] || b.coords, { icon: markerIcon(b), zIndexOffset: b.type === "hub" ? 1000 : 0, riseOnHover: true }).addTo(map);
         m.bindPopup(popupHTML(b));
         m.on("click", () => { setActiveMarker(b.id); highlightListItem(b.id, true); });
         mapState.markers[b.id] = m;
@@ -406,7 +408,7 @@
   function popupHTML(b) {
     const t = BIN_TYPES[b.type];
     const dir = `https://www.google.com/maps/dir/?api=1&destination=${b.coords[0]},${b.coords[1]}`;
-    return `<div class="rt-popup__head"><span class="rt-popup__emoji emoji">${t.emoji}</span><strong>${esc(b.name)}</strong></div><em>${esc(t.label)}</em><br>${esc(b.town)}, Co. Kildare<br>Open: ${esc(b.hours)}<br>Takes: ${esc(b.accepts)}<br><a class="rt-popup__dir" href="${dir}" target="_blank" rel="noopener">Get directions ↗</a>`;
+    return `<div class="rt-popup__head"><span class="rt-popup__emoji emoji">${binEmoji(b)}</span><strong>${esc(b.name)}</strong></div><em>${esc(t.label)}</em><br>${esc(b.town)}, Maynooth<br>Open: ${esc(b.hours)}<br>Takes: ${esc(b.accepts)}<br><a class="rt-popup__dir" href="${dir}" target="_blank" rel="noopener">Get directions ↗</a>`;
   }
   function showMapFallback() { if (mapState.failed) return; mapState.failed = true; $("#map-fallback").hidden = false; }
 
@@ -417,8 +419,8 @@
     list.append(...bins.map(b => {
       const item = el(`
         <li class="loc-item" data-id="${b.id}" tabindex="0" role="button">
-          <div class="loc-item__name"><span class="loc-item__emoji emoji">${BIN_TYPES[b.type].emoji}</span>${esc(b.name)}</div>
-          <div class="loc-item__meta">${esc(b.town)}, Co. Kildare · ${esc(b.hours)}</div>
+          <div class="loc-item__name"><span class="loc-item__emoji emoji">${binEmoji(b)}</span>${esc(b.name)}</div>
+          <div class="loc-item__meta">${esc(b.town)}, Maynooth · ${esc(b.hours)}</div>
           <div class="loc-item__meta">Takes: ${esc(b.accepts)}</div>
           <span class="loc-item__type" style="background:${BIN_TYPES[b.type].color}">${esc(BIN_TYPES[b.type].label)}</span>
         </li>`);
@@ -430,7 +432,7 @@
   }
   function focusBin(id) {
     const b = BINS.find(x => x.id === id);
-    if (mapState.map && mapState.markers[id]) { mapState.map.flyTo(mapState.disp[id] || b.coords, 13, { duration: 0.8 }); mapState.markers[id].openPopup(); setActiveMarker(id); }
+    if (mapState.map && mapState.markers[id]) { mapState.map.flyTo(mapState.disp[id] || b.coords, 16, { duration: 0.8 }); mapState.markers[id].openPopup(); setActiveMarker(id); }
     highlightListItem(id, false);
   }
   function highlightListItem(id, scroll) {
@@ -483,7 +485,7 @@
   function wireMapControls() {
     $("#town-select").addEventListener("change", (e) => {
       mapState.town = e.target.value; applyFilters();
-      if (mapState.map && mapState.town !== "all") { const t = TOWNS.find(x => x.name === mapState.town); if (t) mapState.map.flyTo(t.coords, 13, { duration: 0.8 }); }
+      if (mapState.map && mapState.town !== "all") { const pts = BINS.filter(b => b.town === mapState.town).map(b => b.coords); if (pts.length) mapState.map.flyToBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 16, duration: 0.8 }); }
       else if (mapState.map) fitKildare();
     });
     $("#reset-view").addEventListener("click", () => {
@@ -499,7 +501,7 @@
     $("#town-search").addEventListener("input", (e) => { mapState.search = e.target.value; applyFilters(); });
     $("#locate-btn").addEventListener("click", () => {
       const countEl = $("#loc-count");
-      if (!navigator.geolocation) { countEl.textContent = "Location isn't available in this browser — use the town picker instead."; return; }
+      if (!navigator.geolocation) { countEl.textContent = "Location isn't available in this browser — use the area picker instead."; return; }
       countEl.textContent = "Finding your location…";
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -510,14 +512,14 @@
           focusBin(best.id);
           countEl.textContent = `Nearest to you: ${best.name}, ${best.town} (about ${bestD.toFixed(1)} km).`;
         },
-        () => { countEl.textContent = "No location permission — no problem, use the town picker or search instead."; },
+        () => { countEl.textContent = "No location permission — no problem, use the area picker or search instead."; },
         { timeout: 8000 }
       );
     });
   }
 
   /* ==========================================================================
-     TRACE A DONATION (Kildare towns, always via the Newbridge hub)
+     TRACE A DONATION (Kildare towns, always via the Maynooth hub)
      ========================================================================== */
   function renderTrace() {
     const tc = $("#trace-town");
@@ -565,7 +567,7 @@
       const town = $("#v-town").value;
       if (!town) { $("#v-town").focus(); return; }
       const note = $("#volunteer-note");
-      note.textContent = `Thanks for signing up. We'll be in touch about volunteering near ${town} — everything runs through the Newbridge hub. (Demo only; nothing was sent.)`;
+      note.textContent = `Thanks for signing up. We'll be in touch about volunteering near ${town} — everything runs through the Maynooth hub. (Demo only; nothing was sent.)`;
       note.classList.add("show");
     });
   }
