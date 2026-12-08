@@ -560,9 +560,17 @@
       // A single successful tile proves the map works. Per-tile errors (e.g. an
       // ocean/edge tile returning 404) are normal and must NOT trigger the
       // fallback — only a total failure to load any tile does.
-      layer.on("tileload", () => { tilesOk = true; });
+      // As soon as ANY tile loads, the map works: hide the fallback (in case a
+      // slow first load already tripped the timeout) and cancel the timer.
+      let tileTimer;
+      layer.on("tileload", () => {
+        tilesOk = true;
+        clearTimeout(tileTimer);
+        if (!$("#map-fallback").hidden) { $("#map-fallback").hidden = true; mapState.failed = false; }
+      });
       layer.addTo(map);
-      setTimeout(() => { if (!tilesOk) showMapFallback(); }, 6000);
+      // Only a total failure to load any tile (after a grace period) shows it.
+      tileTimer = setTimeout(() => { if (!tilesOk) showMapFallback(); }, 8000);
 
       // Markers, one per bin, placed on the (possibly spread) display coords.
       BINS.forEach(b => {
