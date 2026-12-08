@@ -464,7 +464,8 @@
      MAP — Leaflet with CARTO Positron tiles, custom markers, list sync,
      county/town/type filters, geolocation. Falls back gracefully.
      ========================================================================== */
-  const mapState = { county: "all", town: "", types: new Set(Object.keys(BIN_TYPES)), map: null, markers: {}, failed: false };
+  const IE_CENTER = [53.4, -8.0];
+  const mapState = { county: "all", town: "", types: new Set(Object.keys(BIN_TYPES)), map: null, markers: {}, disp: {}, failed: false };
 
   function haversine(a, b) {
     const R = 6371, toRad = d => d * Math.PI / 180;
@@ -475,13 +476,13 @@
 
   function renderLegend() {
     $("#map-legend").append(...Object.entries(BIN_TYPES).map(([k, v]) =>
-      el(`<div class="map-legend__row"><span class="map-legend__dot" style="background:${v.color}"></span>${esc(v.label)}</div>`)));
+      el(`<div class="map-legend__row"><span class="map-legend__emoji emoji">${v.emoji}</span>${esc(v.label)}</div>`)));
   }
 
   function renderTypeChips() {
     const bar = $("#type-chips");
     bar.append(...Object.entries(BIN_TYPES).map(([k, v]) => {
-      const chip = el(`<button class="chip" type="button" aria-pressed="true" data-type="${k}"><span class="chip__dot" style="background:${v.color}"></span>${esc(v.label)}</button>`);
+      const chip = el(`<button class="chip" type="button" aria-pressed="true" data-type="${k}"><span class="emoji">${v.emoji}</span>${esc(v.label)}</button>`);
       chip.addEventListener("click", () => {
         const on = chip.getAttribute("aria-pressed") === "true";
         chip.setAttribute("aria-pressed", String(!on));
@@ -501,9 +502,39 @@
     );
   }
 
+  // Emoji pin: a white circle with a coloured ring, a pointer, and the emoji.
   function markerHTML(type) {
-    const square = type === "hub";
-    return `<div class="rt-marker"><div class="rt-marker__pin ${square ? "square" : ""}" style="background:${BIN_TYPES[type].color}"></div></div>`;
+    const t = BIN_TYPES[type];
+    const hub = type === "hub";
+    return `<div class="rt-pin ${hub ? "rt-pin--hub" : ""}" style="--ring:${t.color}">
+      <div class="rt-pin__circle"><span class="emoji">${t.emoji}</span></div>
+      <div class="rt-pin__point"></div>
+    </div>`;
+  }
+
+  function markerIcon(type) {
+    const hub = type === "hub";
+    return L.divIcon({
+      className: "",
+      html: markerHTML(type),
+      iconSize:   hub ? [52, 62] : [40, 48],
+      iconAnchor: hub ? [26, 61] : [20, 47],   // anchor on the pointer tip
+      popupAnchor: hub ? [0, -54] : [0, -42]
+    });
+  }
+
+  // Spread any markers that share (near-)identical coordinates so each stays
+  // tappable at low zoom. Towns with distinct coordinates are left exactly put.
+  function spreadCoords() {
+    const groups = {};
+    BINS.forEach(b => { const k = b.coords[0].toFixed(2) + "," + b.coords[1].toFixed(2); (groups[k] = groups[k] || []).push(b); });
+    const disp = {};
+    Object.values(groups).forEach(g => {
+      if (g.length === 1) { disp[g[0].id] = g[0].coords; return; }
+      const r = 0.012; // ~1.3 km
+      g.forEach((b, i) => { const a = 2 * Math.PI * i / g.length; disp[b.id] = [b.coords[0] + r * Math.cos(a), b.coords[1] + r * Math.sin(a)]; });
+    });
+    return disp;
   }
 
   function initMap() {
@@ -514,10 +545,14 @@
     if (typeof L === "undefined") { showMapFallback(); renderList(); wireMapControls(); return; }
 
     try {
-      const map = L.map("leaflet-map", { scrollWheelZoom: false, zoomControl: true }).setView([53.4, -8.0], 7);
+      // scrollWheelZoom starts OFF so the page scrolls freely over the map; it
+      // turns on only once the user clicks the map (see below).
+      const map = L.map("leaflet-map", { scrollWheelZoom: false, zoomControl: true }).setView(IE_CENTER, 7);
       mapState.map = map;
+      mapState.disp = spreadCoords();
 
       let tilesOk = false;
+      // CARTO Positron over https. Leaflet CSS/JS are both 1.9.4 over https.
       const layer = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
         subdomains: "abcd", maxZoom: 19
@@ -527,20 +562,34 @@
       // fallback — only a total failure to load any tile does.
       layer.on("tileload", () => { tilesOk = true; });
       layer.addTo(map);
-
-      // If no tile has loaded within a few seconds, assume the map failed.
       setTimeout(() => { if (!tilesOk) showMapFallback(); }, 6000);
 
-      // Custom markers, one per bin.
+      // Markers, one per bin, placed on the (possibly spread) display coords.
       BINS.forEach(b => {
-        const icon = L.divIcon({ className: "", html: markerHTML(b.type), iconSize: [26, 26], iconAnchor: [13, 24], popupAnchor: [0, -22] });
-        const m = L.marker(b.coords, { icon }).addTo(map);
+        const m = L.marker(mapState.disp[b.id] || b.coords, {
+          icon: markerIcon(b.type),
+          zIndexOffset: b.type === "hub" ? 1000 : 0,   // hubs always on top
+          riseOnHover: true
+        }).addTo(map);
         m.bindPopup(popupHTML(b));
-        m.on("click", () => highlightListItem(b.id, true));
+        m.on("click", () => { setActiveMarker(b.id); highlightListItem(b.id, true); });
         mapState.markers[b.id] = m;
       });
 
-      map.on("click", () => clearListHighlight());
+      map.on("click", () => { clearListHighlight(); setActiveMarker(null); });
+      // Turn the wheel zoom on only after the map is clicked.
+      map.on("click", () => map.scrollWheelZoom.enable());
+      map.on("focus", () => map.scrollWheelZoom.enable());
+
+      // Keep tiles crisp: recompute size after load, on resize and when the
+      // map section first scrolls into view (a hidden map lays out at 0px).
+      const invalidate = () => map.invalidateSize();
+      setTimeout(invalidate, 300);
+      map.whenReady(() => setTimeout(invalidate, 400));
+      let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(invalidate, 200); });
+      new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) invalidate(); }), { threshold: 0.1 }).observe($("#map"));
+
+      setupTwoFingerPan(map);
     } catch (err) {
       showMapFallback();
     }
@@ -549,9 +598,56 @@
     wireMapControls();
   }
 
+  // Active marker: scale up + pulsing ring, brought to the front.
+  function setActiveMarker(id) {
+    Object.entries(mapState.markers).forEach(([mid, m]) => {
+      const node = m.getElement && m.getElement();
+      const pin = node && node.querySelector(".rt-pin");
+      if (pin) pin.classList.remove("rt-pin--active");
+      const b = BINS.find(x => x.id === Number(mid));
+      m.setZIndexOffset(b && b.type === "hub" ? 1000 : 0);
+    });
+    if (id == null) return;
+    const m = mapState.markers[id];
+    const node = m && m.getElement && m.getElement();
+    const pin = node && node.querySelector(".rt-pin");
+    if (pin) pin.classList.add("rt-pin--active");
+    if (m) m.setZIndexOffset(2000);
+  }
+
+  // On touch devices, require two fingers to pan so one finger scrolls the page.
+  function setupTwoFingerPan(map) {
+    const touch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+    if (!touch) return;
+    const cont = map.getContainer();
+    const wrap = $(".map-wrap");
+    let hint = $(".map-hint");
+    if (!hint) { hint = el('<div class="map-hint">Use two fingers to move the map</div>'); wrap.appendChild(hint); }
+    let hideT;
+    const showHint = () => { hint.classList.add("show"); clearTimeout(hideT); hideT = setTimeout(() => hint.classList.remove("show"), 1200); };
+
+    map.dragging.disable();
+    cont.addEventListener("touchstart", (e) => {
+      if (e.touches.length >= 2) { map.dragging.enable(); hint.classList.remove("show"); }
+      else { map.dragging.disable(); }
+    }, { passive: true });
+    cont.addEventListener("touchmove", (e) => { if (e.touches.length < 2) showHint(); }, { passive: true });
+    cont.addEventListener("touchend", () => { if (map.dragging.enabled()) map.dragging.disable(); }, { passive: true });
+  }
+
+  function fitIreland() {
+    if (!mapState.map) return;
+    mapState.map.invalidateSize();
+    const b = L.latLngBounds(BINS.map(x => mapState.disp[x.id] || x.coords));
+    mapState.map.fitBounds(b, { padding: [36, 36] });
+  }
+
   function popupHTML(b) {
-    return `<strong>${esc(b.name)}</strong><br>${esc(b.town)}, ${esc(b.county)}<br>
-      <em>${esc(BIN_TYPES[b.type].label)}</em><br>Open: ${esc(b.hours)}<br>Takes: ${esc(b.accepts)}`;
+    const t = BIN_TYPES[b.type];
+    const dir = `https://www.google.com/maps/dir/?api=1&destination=${b.coords[0]},${b.coords[1]}`;
+    return `<div class="rt-popup__head"><span class="rt-popup__emoji emoji">${t.emoji}</span><strong>${esc(b.name)}</strong></div>
+      <em>${esc(t.label)}</em><br>${esc(b.town)}, ${esc(b.county)}<br>Open: ${esc(b.hours)}<br>Takes: ${esc(b.accepts)}<br>
+      <a class="rt-popup__dir" href="${dir}" target="_blank" rel="noopener">Get directions ↗</a>`;
   }
 
   function showMapFallback() {
@@ -569,7 +665,7 @@
     list.append(...bins.map(b => {
       const item = el(`
         <li class="loc-item" data-id="${b.id}" tabindex="0" role="button">
-          <div class="loc-item__name">${esc(b.name)}</div>
+          <div class="loc-item__name"><span class="loc-item__emoji emoji">${BIN_TYPES[b.type].emoji}</span>${esc(b.name)}</div>
           <div class="loc-item__meta">${esc(b.town)}, ${esc(b.county)} · ${esc(b.hours)}</div>
           <div class="loc-item__meta">Takes: ${esc(b.accepts)}</div>
           <span class="loc-item__type" style="background:${BIN_TYPES[b.type].color}">${esc(BIN_TYPES[b.type].label)}</span>
@@ -584,8 +680,9 @@
   function focusBin(id) {
     const b = BINS.find(x => x.id === id);
     if (mapState.map && mapState.markers[id]) {
-      mapState.map.flyTo(b.coords, 11, { duration: 0.8 });
+      mapState.map.flyTo(mapState.disp[id] || b.coords, 11, { duration: 0.8 });
       mapState.markers[id].openPopup();
+      setActiveMarker(id);
     }
     highlightListItem(id, false);
   }
@@ -618,9 +715,11 @@
         const c = COUNTIES.find(x => x.name === mapState.county);
         if (c) mapState.map.flyTo(c.coords, 9, { duration: 0.8 });
       } else if (mapState.map) {
-        mapState.map.flyTo([53.4, -8.0], 7, { duration: 0.8 });
+        mapState.map.flyTo(IE_CENTER, 7, { duration: 0.8 });
       }
     });
+
+    $("#reset-view").addEventListener("click", fitIreland);
 
     $("#town-search").addEventListener("input", (e) => { mapState.town = e.target.value; applyFilters(); });
 

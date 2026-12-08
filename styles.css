@@ -223,12 +223,19 @@ p { margin: 0 0 1rem; }
 
 .map-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.4rem; }
 .map-wrap { position: relative; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--sand); box-shadow: var(--shadow); min-height: 520px; }
-#leaflet-map { height: 560px; width: 100%; background: #dfe6e2; }
+#leaflet-map { height: 560px; min-height: 480px; width: 100%; background: #dfe6e2; }
 .map-fallback { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; padding: 2rem; background: var(--paper); z-index: 500; }
 .map-fallback p { margin: 0; max-width: 42ch; }
 .map-legend { position: absolute; left: 12px; bottom: 12px; z-index: 600; background: rgba(251,249,243,0.95); border: 1px solid var(--sand); border-radius: 12px; padding: 10px 12px; font-size: 13px; display: grid; gap: 5px; box-shadow: var(--shadow); }
 .map-legend__row { display: flex; align-items: center; gap: 8px; }
 .map-legend__dot { width: 12px; height: 12px; border-radius: 50%; }
+.emoji { font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; font-style: normal; line-height: 1; }
+.map-legend__emoji { font-size: 17px; width: 20px; text-align: center; }
+
+/* One-finger-pan hint, shown briefly on touch devices. */
+.map-hint { position: absolute; inset: 0; z-index: 650; display: grid; place-items: center; background: rgba(31,42,68,0.45); color: #fff; font-weight: 600; font-size: 1rem; text-align: center; padding: 1rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.map-hint.show { opacity: 1; }
+.map-reset-note { font-size: 13px; color: var(--denim-70); width: 100%; margin: -0.4rem 0 0; }
 
 .loc-list { max-height: 560px; overflow-y: auto; padding-right: 4px; }
 .loc-list__count { font-size: 14px; font-weight: 600; color: var(--denim-70); margin: 0 0 0.8rem; }
@@ -240,12 +247,44 @@ p { margin: 0 0 1rem; }
 .loc-item__meta { font-size: 14px; color: var(--denim-70); }
 .loc-item__type { display: inline-block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 999px; color: #fff; margin-top: 6px; }
 
-/* Custom Leaflet marker (built with a div, no image) */
-.rt-marker { display: grid; place-items: center; }
-.rt-marker__pin { width: 26px; height: 26px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.35); }
-.rt-marker__pin.square { border-radius: 4px; transform: none; }
+/* Emoji markers (L.divIcon, no image). A white circular pin with a coloured
+   ring, soft shadow and a pointer at the bottom marking the exact spot. */
+.leaflet-div-icon { background: transparent !important; border: none !important; }
+.rt-pin { position: relative; width: 40px; height: 48px; --ring: #1F2A44; }
+.rt-pin__circle {
+  position: relative; width: 40px; height: 40px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--ring);
+  box-shadow: 0 4px 10px rgba(31,42,68,0.35);
+  display: grid; place-items: center; font-size: 20px;
+  font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  transition: transform .15s ease;
+}
+.rt-pin__point { position: absolute; left: 50%; top: 37px; transform: translateX(-50%);
+  width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent;
+  border-top: 10px solid var(--ring); filter: drop-shadow(0 2px 1px rgba(31,42,68,0.25)); }
+.rt-pin:hover .rt-pin__circle, .leaflet-marker-icon:focus .rt-pin__circle { transform: scale(1.18); }
+/* Larger hub pin. */
+.rt-pin--hub { width: 52px; height: 62px; }
+.rt-pin--hub .rt-pin__circle { width: 52px; height: 52px; font-size: 26px; }
+.rt-pin--hub .rt-pin__point { top: 49px; border-left-width: 7px; border-right-width: 7px; border-top-width: 12px; }
+/* Active (selected from the list) pin: scaled up with a pulsing ring. */
+.rt-pin--active .rt-pin__circle { transform: scale(1.14); }
+.rt-pin--active .rt-pin__circle::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  border: 3px solid var(--ring); animation: rt-pulse 1.4s ease-out infinite;
+}
+@keyframes rt-pulse { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(1.9); opacity: 0; } }
+
+.loc-item__emoji { font-size: 18px; margin-right: 6px; }
 .leaflet-popup-content { font-family: var(--font-body); font-size: 14px; }
 .leaflet-popup-content strong { font-family: var(--font-head); font-size: 15px; }
+.rt-popup__head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.rt-popup__emoji { font-size: 22px; }
+.rt-popup__dir { display: inline-block; margin-top: 8px; font-weight: 600; color: var(--denim); }
+@media (prefers-reduced-motion: reduce) {
+  .rt-pin--active .rt-pin__circle::after { animation: none; }
+  .rt-pin__circle { transition: none; }
+}
 
 /* ---- Trace ---------------------------------------------------------------- */
 .trace__controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-bottom: 2rem; }
@@ -391,7 +430,8 @@ p { margin: 0 0 1rem; }
   .process, .trace__track { grid-template-columns: repeat(2, 1fr); gap: 1.6rem 0; }
   .process__step:not(:last-child)::after, .trace-step:not(:last-child)::after { display: none; }
   .map-layout { grid-template-columns: 1fr; }
-  #leaflet-map { height: 440px; }
+  #leaflet-map { height: 440px; min-height: 380px; }
+  .map-wrap { min-height: 380px; }
   .loc-list { max-height: none; }
   .impact-grid, .app-split, .two-col, .forms { grid-template-columns: 1fr; }
   .rollout { grid-template-columns: 1fr; }

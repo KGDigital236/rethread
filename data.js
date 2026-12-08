@@ -87,10 +87,10 @@ const HUBS = [
    Sample locations for demonstration only.
    --------------------------------------------------------------------------- */
 const BIN_TYPES = {
-  hub:    { label: "Community hub",        color: "#1F2A44" },
-  bank:   { label: "Clothing bank",        color: "#D6453D" },
-  centre: { label: "Donation centre",      color: "#8FA98F" },
-  shop:   { label: "Partner charity shop", color: "#C9892F" }
+  hub:    { label: "Community hub",        color: "#D6453D", emoji: "🧵" },
+  bank:   { label: "Clothing bank",        color: "#1F2A44", emoji: "♻️" },
+  centre: { label: "Donation centre",      color: "#8FA98F", emoji: "📦" },
+  shop:   { label: "Partner charity shop", color: "#D6453D", emoji: "🛍️" }
 };
 
 const BINS = [

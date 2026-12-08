@@ -19,7 +19,7 @@ Then visit <http://127.0.0.1:8099>.
 - `styles.css` — palette, stitching motif, fabric textures, responsive layout
 - `app.js` — map, donation tracker, filters, forms, counters, keyboard shortcuts
 - `data.js` — all editable content (counties, bins, hubs, tutorials, gallery, stats)
-- `og.svg` — link-preview image
+- `og.png` — link-preview image
 
 ## External resources
 - Google Fonts (Fraunces, Inter)
