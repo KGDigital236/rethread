@@ -224,6 +224,10 @@ p { margin: 0 0 1rem; }
 .map-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.4rem; }
 .map-wrap { position: relative; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--sand); box-shadow: var(--shadow); min-height: 520px; }
 #leaflet-map { height: 560px; min-height: 480px; width: 100%; background: #dfe6e2; }
+/* Mute the OSM base tiles into a calm light-grey basemap (Positron-like) so the
+   coloured markers stand out. Only the base tile pane is filtered, never the
+   markers, popups or controls. */
+#leaflet-map .leaflet-tile-pane { filter: grayscale(1) brightness(1.06) contrast(0.9); }
 .map-fallback { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; padding: 2rem; background: var(--paper); z-index: 500; }
 /* The [hidden] attribute must win over the display:grid above, or the overlay
    would permanently cover a working map. */

@@ -23,7 +23,8 @@ Then visit <http://127.0.0.1:8099>.
 
 ## External resources
 - Google Fonts (Fraunces, Inter)
-- Leaflet 1.9.4 from cdnjs, with CARTO Positron map tiles (© OpenStreetMap, © CARTO)
+- Leaflet 1.9.4 from cdnjs, with OpenStreetMap map tiles (© OpenStreetMap contributors),
+  styled light-grey in CSS for a calm Positron-like look (CARTO's free tiles now require an API key)
 
 If the map or tiles can't load, the map area shows a fallback message and every other
 section — including the location list — still works offline.

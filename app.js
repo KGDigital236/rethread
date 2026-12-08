@@ -552,10 +552,12 @@
       mapState.disp = spreadCoords();
 
       let tilesOk = false;
-      // CARTO Positron over https. Leaflet CSS/JS are both 1.9.4 over https.
-      const layer = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: "abcd", maxZoom: 19
+      // OpenStreetMap tiles over https (no API key needed). CARTO's free Positron
+      // endpoint now demands an API key, so we use OSM and apply a light-grey CSS
+      // filter (see styles.css) to keep the calm, muted basemap look.
+      const layer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        subdomains: "abc", maxZoom: 19
       });
       // A single successful tile proves the map works. Per-tile errors (e.g. an
       // ocean/edge tile returning 404) are normal and must NOT trigger the
