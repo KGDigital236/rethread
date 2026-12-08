@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Find a bin — ReThread</title>
+  <meta name="description" content="Clothing banks, donation centres, charity shops and the community hub across County Kildare.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Find a bin — ReThread">
+  <meta property="og:description" content="Clothing banks, donation centres, charity shops and the community hub across County Kildare.">
+  <meta property="og:image" content="https://kgdigital236.github.io/rethread/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Find a bin — ReThread">
+  <meta name="twitter:description" content="Clothing banks, donation centres, charity shops and the community hub across County Kildare.">
+  <meta name="twitter:image" content="https://kgdigital236.github.io/rethread/og.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F2A44'/%3E%3Cline x1='8' y1='24' x2='24' y2='8' stroke='%23F3EEE4' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='8' r='2.4' fill='none' stroke='%23F3EEE4' stroke-width='1.6'/%3E%3Cpath d='M8 24 C4 24 4 19 9 19 C13 19 11 15 7 16' fill='none' stroke='%23D6453D' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="styles.css?v=5">
+</head>
+<body data-page="4">
+  <div id="site-top"></div>
+  <main class="page">
+    <div class="page-head">
+      <div class="page-head__top"><h1>Find a bin</h1></div>
+      <p class="page-head__intro">Clothing banks, donation centres, charity shops and the hub, right across Kildare. <span class="muted">Sample locations.</span></p>
+    </div>
+
+    <section class="card">
+      <div class="map-controls">
+        <div class="field">
+          <label for="town-select">Town</label>
+          <select id="town-select"></select>
+        </div>
+        <div class="field">
+          <label for="town-search">Search</label>
+          <input id="town-search" type="text" placeholder="e.g. Naas" autocomplete="off">
+        </div>
+        <button id="locate-btn" class="btn btn--ghost btn--sm" type="button">Use my location</button>
+        <button id="reset-view" class="btn btn--ghost btn--sm" type="button">Reset view</button>
+        <div class="chips" id="type-chips" role="group" aria-label="Filter by type"></div>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-wrap">
+          <div id="leaflet-map" role="application" aria-label="Map of ReThread locations in County Kildare" tabindex="0"></div>
+          <div id="map-fallback" class="map-fallback" hidden>
+            <p><strong>The map couldn't load.</strong></p>
+            <p>You may be offline, or the map service is blocked. The list on the right still works — browse or search it as normal.</p>
+          </div>
+          <div class="map-legend" id="map-legend" aria-label="Map legend"></div>
+        </div>
+        <aside class="loc-list" aria-label="Matching locations">
+          <p class="loc-list__count" id="loc-count"></p>
+          <ul id="loc-list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <div id="site-bottom"></div>
+
+  <script src="data.js?v=5"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="nav.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
