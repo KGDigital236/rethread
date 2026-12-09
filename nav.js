@@ -96,6 +96,8 @@
     const bottom = node(`<nav class="pager-bar" aria-label="Page navigation">${prevHTML}${nextHTML}</nav>`);
     const mount = document.getElementById("site-bottom");
     if (mount) mount.replaceWith(bottom); else document.body.appendChild(bottom);
+    // Small owner link to the (unlisted) gallery manager.
+    bottom.after(node(`<footer class="site-foot"><a href="upload.html">Manage</a></footer>`));
   }
 
   /* ---- Keyboard: left/right move between pages ----------------------------- */

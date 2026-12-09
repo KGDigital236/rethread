@@ -202,6 +202,7 @@
       card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
       return card;
     }));
+    loadUploadedCards(scroller);
     const step = () => (scroller.querySelector(".gallery-card")?.offsetWidth || 300) + 22;
     $("#gallery-prev").addEventListener("click", () => scroller.scrollBy({ left: -step(), behavior: "smooth" }));
     $("#gallery-next").addEventListener("click", () => scroller.scrollBy({ left:  step(), behavior: "smooth" }));
@@ -211,7 +212,40 @@
     });
   }
 
+  /* Owner-uploaded photos from Supabase (see upload.html). They go in front of
+     the sample SVG projects. Any failure is silent: the samples still show. */
+  async function loadUploadedCards(scroller) {
+    const cfg = window.RETHREAD_SUPABASE;
+    if (!cfg || !cfg.url || !cfg.key || !window.fetch) return;
+    try {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 8000);
+      const res = await fetch(`${cfg.url}/rest/v1/${cfg.table}?select=id,image_path,title,maker,made_from,description&page=eq.gallery&order=sort_order.asc,created_at.asc`,
+        { headers: { apikey: cfg.key, Accept: "application/json" }, signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+      const src = (p) => `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${String(p).split("/").map(encodeURIComponent).join("/")}`;
+      const cards = rows.filter(r => r && r.image_path).map((r) => {
+        const g = { photo: src(r.image_path), title: r.title || "Untitled", maker: r.maker || "", madeFrom: r.made_from || "", description: r.description || "" };
+        const label = g.maker ? `${g.title} by ${g.maker}` : g.title;
+        const card = el(`
+          <article class="gallery-card gallery-card--photo" tabindex="0" role="button" aria-label="${esc(label)}, open details">
+            <div class="gallery-card__art gallery-card__art--photo"><img src="${esc(g.photo)}" alt="${esc(g.title)}" width="300" height="200" loading="lazy" decoding="async"></div>
+            <div class="gallery-card__body"><h3>${esc(g.title)}</h3>${g.maker ? `<div class="gallery-card__maker">${esc(g.maker)}</div>` : ""}${g.madeFrom ? `<div class="gallery-card__made">Made from ${esc(g.madeFrom)}</div>` : ""}</div>
+          </article>`);
+        const open = () => openGalleryModal(g);
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+        return card;
+      });
+      scroller.prepend(...cards);
+      scroller.scrollLeft = 0;
+    } catch (_) { /* offline, blocked or timed out: keep the samples only */ }
+  }
+
   function openGalleryModal(g) {
+    if (g.photo) return openPhotoModal(g);
     const overlay = el(`
       <div class="modal-overlay" role="dialog" aria-modal="true" aria-label="${esc(g.title)}">
         <div class="modal" style="position:relative">
@@ -222,6 +256,29 @@
             <div class="gallery-card__maker">${esc(g.maker)} · ${esc(g.region)}</div>
             <p style="margin-top:.6rem"><strong>Materials:</strong> ${esc(g.materials)}<br><strong>Made from:</strong> ${esc(g.madeFrom)}</p>
             <div class="modal__ba"><h4>Before</h4><p>${esc(g.before)}</p><h4>After</h4><p>${esc(g.after)}</p></div>
+          </div>
+        </div>
+      </div>`);
+    const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+    $(".modal__close", overlay).addEventListener("click", close);
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+    $(".modal__close", overlay).focus();
+  }
+
+  function openPhotoModal(g) {
+    const overlay = el(`
+      <div class="modal-overlay" role="dialog" aria-modal="true" aria-label="${esc(g.title)}">
+        <div class="modal" style="position:relative">
+          <button class="modal__close" type="button" aria-label="Close">×</button>
+          <div class="modal__art modal__art--photo"><img src="${esc(g.photo)}" alt="${esc(g.title)}" width="560" height="420"></div>
+          <div class="modal__body">
+            <h3>${esc(g.title)}</h3>
+            ${g.maker ? `<div class="gallery-card__maker">${esc(g.maker)}</div>` : ""}
+            ${g.madeFrom ? `<p style="margin-top:.6rem"><strong>Made from:</strong> ${esc(g.madeFrom)}</p>` : ""}
+            ${g.description ? `<p class="modal__desc">${esc(g.description)}</p>` : ""}
           </div>
         </div>
       </div>`);

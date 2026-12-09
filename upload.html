@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Manage gallery — ReThread</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F2A44'/%3E%3Cline x1='8' y1='24' x2='24' y2='8' stroke='%23F3EEE4' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='8' r='2.4' fill='none' stroke='%23F3EEE4' stroke-width='1.6'/%3E%3Cpath d='M8 24 C4 24 4 19 9 19 C13 19 11 15 7 16' fill='none' stroke='%23D6453D' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body class="manage">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html" aria-label="ReThread, back to start"><span class="brand__name">ReThread</span></a>
+      <a class="btn btn--ghost btn--sm" href="gallery.html">View gallery</a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <div class="page-head__top"><h1>Manage gallery</h1></div>
+      <p class="page-head__intro">Add photos of finished pieces. They appear at the front of the <a href="gallery.html">Upcycle gallery</a>.</p>
+    </div>
+
+    <p class="up-status" id="up-config-error" role="alert" hidden>The upload service isn't configured. Check <code>config.js</code>.</p>
+
+    <!-- Signed out -->
+    <section class="card" id="signin-card" hidden>
+      <h2>Sign in</h2>
+      <form class="card-form" id="signin-form" novalidate>
+        <div class="field">
+          <label for="signin-email">Email</label>
+          <input id="signin-email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="signin-password">Password</label>
+          <input id="signin-password" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="up-error" id="signin-error" role="alert" aria-live="assertive"></p>
+        <div><button class="btn btn--primary" type="submit" id="signin-btn">Sign in</button></div>
+      </form>
+    </section>
+
+    <!-- Signed in -->
+    <div id="manage-area" hidden>
+      <section class="card">
+        <div class="up-who">
+          <p>Signed in as <strong id="who-email"></strong></p>
+          <button class="btn btn--ghost btn--sm" type="button" id="signout-btn">Sign out</button>
+        </div>
+
+        <h2>Add photos</h2>
+        <div class="dropzone" id="dropzone">
+          <p class="dropzone__text">Drag photos here, or</p>
+          <label class="btn btn--primary" for="file-input">Choose photos</label>
+          <input class="visually-hidden" id="file-input" type="file" accept="image/*,.heic,.heif" multiple>
+          <p class="dropzone__hint">JPEG, PNG or HEIC from a phone or Mac. Up to 15 MB each. Resized to 1600 px before upload.</p>
+        </div>
+        <ul class="up-queue" id="up-queue" aria-label="Photos ready to upload"></ul>
+      </section>
+
+      <section class="card">
+        <h2>In the gallery</h2>
+        <p class="up-status" id="list-status" aria-live="polite"></p>
+        <ul class="up-list" id="up-list" aria-label="Uploaded photos"></ul>
+      </section>
+
+      <section class="card">
+        <details class="up-pw">
+          <summary>Change your password</summary>
+          <form class="card-form" id="pw-form" novalidate>
+            <div class="field">
+              <label for="pw-new">New password (at least 10 characters)</label>
+              <input id="pw-new" type="password" autocomplete="new-password" minlength="10" required>
+            </div>
+            <div class="field">
+              <label for="pw-new2">Type it again</label>
+              <input id="pw-new2" type="password" autocomplete="new-password" minlength="10" required>
+            </div>
+            <p class="up-status" id="pw-status" role="status" aria-live="polite"></p>
+            <div><button class="btn btn--primary" type="submit" id="pw-btn">Update password</button></div>
+          </form>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <script src="config.js?v=7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+  <script src="upload.js?v=7"></script>
+</body>
+</html>
